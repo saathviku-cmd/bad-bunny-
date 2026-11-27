@@ -289,7 +289,7 @@
     mode = m;
     consoleEl.dataset.mode = m;
     $$(".mode__btn").forEach((b) => b.classList.toggle("is-on", b.dataset.mode === m));
-    if (m === "manual") log("MANUAL OVERDRIVE ENGAGED · AI commands ignored", true);
+    if (m === "manual") log("MANUAL OVERRIDE ENGAGED · AI commands ignored", true);
     else log("AI PILOT ENGAGED · on-device planner · safety layer armed", true);
   }
   log("Console online · simulation mode");

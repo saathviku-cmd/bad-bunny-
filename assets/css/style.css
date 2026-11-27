@@ -793,3 +793,32 @@ body:not(.has-hangar) .hangar { display: none; }
   .arch__cols, .photos--3 { grid-template-columns: 1fr; }
   .photos--5 { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- review fixes ---------- */
+.src { display: block; margin-top: 8px; font: 500 0.7rem/1.4 var(--f-mono); color: var(--muted); }
+.src a, .story2 figcaption a { color: var(--cyan); }
+.story2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-top: 0; }
+.story2__ph { margin: 0; background: var(--bg); }
+.story2__ph img { width: 100%; height: 100%; max-height: 360px; object-fit: cover; }
+.story2__ph figcaption { padding: 8px 12px; font: 500 0.66rem/1.4 var(--f-mono); color: var(--muted); }
+.story2__list { background: var(--bg); padding: 22px 26px; display: grid; gap: 16px; align-content: center; }
+.story2__list p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.story2__list .badge { display: table; margin-bottom: 6px; }
+.story2__list b { color: var(--text); }
+.pstats { grid-template-columns: repeat(4, 1fr); }
+.duo__note { margin: 14px 0 0; font: 500 0.72rem/1.4 var(--f-mono); color: #ffb020; }
+.cmp { margin-top: 30px; }
+.cmp__lead { font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.3 var(--f-display); text-transform: uppercase; margin: 0 0 16px; max-width: 60ch; }
+.cmp__wrap { overflow-x: auto; border: 1px solid var(--line-2); }
+.cmp table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 0.88rem; }
+.cmp th, .cmp td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: center; }
+.cmp thead th { font: 600 0.66rem/1.3 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cmp tbody th { text-align: left; font-weight: 600; }
+.cmp .y { color: var(--green); } .cmp .n { color: var(--red); } .cmp .m { color: #ffb020; }
+.cmp__us { background: rgba(79, 211, 214, 0.08); }
+.cmp__us th small { color: var(--muted); font-weight: 400; }
+.cmp__note { margin: 8px 0 0; font: 500 0.7rem/1.4 var(--f-mono); color: var(--muted); }
+.needs { margin-top: 18px; }
+.needs b { color: var(--cyan); }
+@media (max-width: 900px) { .story2 { grid-template-columns: 1fr; } .pstats { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .pstats { grid-template-columns: 1fr; } }
