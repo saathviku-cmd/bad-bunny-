@@ -26,7 +26,7 @@ Cut from the team's test film, plus a trailer rendered in code from the CAD rend
 |---|---|---|
 | `hero.mp4` | Hero background loop | Code-rendered trailer, no titles |
 | `trailer.mp4` | "Watch the trailer" button, In Action player | 16 s trailer with titles |
-| `media/AANYA_AYA_Demo.mp4` | Main demo video (top of page, "Watch the demo" button); poster QR code | 95 s video demonstration |
+| `media/AANYA_AYA_Demo.mp4` | Main demo video (top of page, "Watch the demo" button); poster QR code | 2:26 video: concept render (part 1) + real footage (part 2) |
 | `media/AANYA_Presentation.pdf` | "Open our presentation" button; poster QR code | NBA presentation |
 | `aanya-film.mp4` | In Action player, "Full test film" link | Full 2:48 film |
 | `aya-fpv.mp4` | Demo section, "AYA flying" slot | Drone FPV flight (shows "coming soon" until the file is added) |
