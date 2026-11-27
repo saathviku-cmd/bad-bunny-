@@ -41,8 +41,8 @@
     [/diff/i, "Differential", "Links the left and right rockers so the body tilts at the average of both sides, keeping it level over rough ground."],
     [/rocker/i, "Rocker arm", "The main lever of the rocker-bogie suspension. It pivots on the body so all six wheels stay on the ground."],
     [/bogie/i, "Bogie", "The smaller lever of the rocker-bogie that carries two wheels and lets the rover climb over obstacles."],
-    [/servo/i, "Servo mount", "Holds a servo motor. Servos are driven by the PCA9685 PWM controller over I2C."],
-    [/arm|gripper|claw|wrist|shoulder|elbow/i, "Robotic arm", "Part of the multi-axis manipulator, driven by servos on the PCA9685 controller."],
+    [/servo/i, "Servo mount", "Holds a servo motor, such as the corner-wheel steering servos run by the Cytron SC08A controller."],
+    [/arm|gripper|claw|wrist|shoulder|elbow/i, "Robotic arm", "Part of the Waveshare 4-axis arm that clears debris and delivers aid."],
     [/camera|cam\b/i, "Camera", "Vision for the perception pipeline and the mission-control video feed."],
     [/body|chassis|box|kit|lid|panel/i, "Body", "The electronics bay: Jetson Orin Nano, three motor drivers and the isolated power rails live here."],
     [/jetson|board|pcb/i, "Electronics", "Onboard compute and control electronics."],
@@ -166,6 +166,8 @@
     if (e.lengthComputable) ui.status.textContent = `Loading 3D model · ${Math.round((e.loaded / e.total) * 100)}%`;
   }, () => {
     root.classList.add("is-missing");
+    const fb = root.querySelector(".viewer__missing video");
+    if (fb) fb.play().catch(() => {});
     ui.status.textContent = "";
   });
 

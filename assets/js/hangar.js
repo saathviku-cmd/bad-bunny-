@@ -243,12 +243,12 @@
 
   // Stations along the hall: [z, tab id, title, description]
   const STATIONS = [
-    { z: 8, tab: "rover", title: "The machine", text: "AANYA: a 6WD skid-steer rover with a multi-axis arm and an NVIDIA Jetson edge-AI brain." },
+    { z: 8, tab: "rover", title: "The machine", text: "AANYA + AYA: a rocker-bogie rover and the drone it carries, for places with no GPS and no light." },
     { z: -20, tab: "action", title: "In action", text: "Real test footage. Click a screen to play it full size." },
-    { z: -42, tab: "action", title: "The arm", text: "Servo-driven manipulator on a PCA9685 over I2C, with a gripper and camera." },
+    { z: -42, tab: "action", title: "The arm", text: "Waveshare 4-axis arm: clears small debris and hands over aid." },
     { z: -64, tab: "control", title: "Mission control", text: "Our in-house dashboard: camera, LiDAR scan, telemetry and gamepad overdrive." },
     { z: -86, tab: "build", title: "CAD to concrete", text: "Designed in Autodesk Fusion, built by hand: rocker-bogie suspension, aluminium frame." },
-    { z: -104, tab: "enter", title: "Enter", text: "Keep scrolling to take the rover apart in 3D, then meet the team." },
+    { z: -104, tab: "enter", title: "Enter", text: "Keep scrolling: the problem we solve, the demo, then AANYA and AYA up close." },
   ];
 
   // the door at the end of the hall
@@ -383,10 +383,10 @@
   word("BUILD", 0, 7.4, -92, 1.7);
   word("ENTER", 0, 3.4, -110.5, 1.8);
 
-  screen({ x: 5.4, z: -9, side: "right", label: "CONCEPT REVEAL", sub: "AI VIDEO · SEEDANCE", video: "assets/video/concept.mp4" });
-  screen({ x: -4.9, z: -20, side: "left", label: "OFFICIAL TRAILER", sub: "16 S · CODE-RENDERED", video: "assets/video/trailer.mp4" });
-  screen({ x: 4.9, z: -24, side: "right", label: "DRIVE TEST", sub: "6WD SKID-STEER", video: "assets/video/drive.mp4" });
-  screen({ x: -4.9, z: -42, side: "left", label: "ARM", sub: "MULTI-AXIS · PCA9685", video: "assets/video/arm.mp4" });
+  screen({ x: 5.4, z: -9, side: "right", label: "CONCEPT RENDER", sub: "AI-GENERATED · NOT REAL FOOTAGE", video: "assets/video/concept.mp4" });
+  screen({ x: -4.9, z: -20, side: "left", label: "TRAILER", sub: "RENDERS + TEST FOOTAGE", video: "assets/video/trailer.mp4" });
+  screen({ x: 4.9, z: -24, side: "right", label: "DRIVE TEST", sub: "6WD ROCKER-BOGIE", video: "assets/video/drive.mp4" });
+  screen({ x: -4.9, z: -42, side: "left", label: "ARM", sub: "WAVESHARE 4-AXIS", video: "assets/video/arm.mp4" });
   screen({ x: 4.9, z: -46, side: "right", label: "GRIPPER", sub: "PICK · HOLD · HAND-OFF", video: "assets/video/grab.mp4" });
   screen({ x: 4.6, z: -64, side: "right", w: 7.2, label: "DASHBOARD", sub: "LIVE CONTROL STATION", video: "assets/video/dashboard.mp4" });
   screen({ x: -4.9, z: -66, side: "left", label: "LIGHTS", sub: "ONBOARD ILLUMINATION", video: "assets/video/lights.mp4" });

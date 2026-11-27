@@ -13,7 +13,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 ```
 index.html            all page sections
 assets/css/style.css  styles (brand colours are the variables at the top)
-assets/js/main.js     nav, hotspots, terminal, mission-control demo
+assets/js/main.js     nav, demo video, hotspots, terminal, mission-control demo
 assets/img/           renders, build photos, logo (logo-mark.svg, logo-vertical.svg)
 assets/video/         put clips here
 ```
@@ -26,7 +26,8 @@ Cut from the team's test film, plus a trailer rendered in code from the CAD rend
 |---|---|---|
 | `hero.mp4` | Hero background loop | Code-rendered trailer, no titles |
 | `trailer.mp4` | "Watch the trailer" button, In Action player | 16 s trailer with titles |
-| `aanya-film.mp4` | In Action player | Full 2:48 film |
+| `aanya-film.mp4` | Main demo video (top of page, "Watch the demo" button), In Action player | Full 2:48 film |
+| `aya-fpv.mp4` | Demo section, "AYA flying" slot | Drone FPV flight (shows "coming soon" until the file is added) |
 | `drive.mp4`, `arm.mp4`, `grab.mp4`, `lights.mp4`, `dashboard.mp4` | In Action player | Individual tests |
 
 Stills for posters live in `assets/img/still-*.jpg`. To swap a clip, replace the file with the same name. Keep files under GitHub's 100 MB limit; host long videos on YouTube.

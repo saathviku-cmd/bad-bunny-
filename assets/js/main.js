@@ -119,7 +119,18 @@
     const img = $("img", f);
     openModal(`<img src="${img.getAttribute("src")}" alt="${img.alt}">`);
   }));
-  const playTrailer = () => openModal(`<video src="${asset("assets/video/trailer.mp4")}" controls autoplay playsinline></video>`);
+  // "Watch the demo" plays whatever the main demo video in #demo points at.
+  const demoVideo = $("#demoVideo");
+  const playTrailer = () => openModal(`<video src="${asset(demoVideo ? demoVideo.getAttribute("src") : "assets/video/trailer.mp4")}" controls autoplay playsinline></video>`);
+  if (demoVideo) {
+    demoVideo.addEventListener("play", () => window.aanyaAudio && window.aanyaAudio.duck(true));
+    demoVideo.addEventListener("pause", () => window.aanyaAudio && window.aanyaAudio.duck(false));
+  }
+  // Video slots: click for full size; a missing file shows a "coming soon" card.
+  $$(".vslot video").forEach((v) => {
+    v.addEventListener("error", () => v.closest(".vslot").classList.add("is-empty"));
+    v.addEventListener("click", () => window.aanyaOpenVideo(v.currentSrc || v.src));
+  });
   ["#watchBtn", "#watchBtnHero"].forEach((id) => { const b = $(id); if (b) b.addEventListener("click", playTrailer); });
   // Used by the 3D hangar (hangar.js) when a screen is clicked.
   window.aanyaOpenVideo = (src) => openModal(`<video src="${src}" controls autoplay playsinline loop></video>`);
@@ -168,32 +179,32 @@
     arm: {
       tag: "MANIPULATOR",
       title: "Robotic arm",
-      body: "A multi-axis arm with a camera at its wrist. Every joint is a servo channel on a PCA9685 PWM controller, talking to the Jetson over an isolated I2C bus.",
-      specs: [["Controller", "PCA9685 · 12-bit"], ["Bus", "I2C · Pins 3 / 5"], ["End effector", "Camera mount"]],
+      body: "A Waveshare 4-axis arm, commanded by the Jetson. It clears small debris and hands over aid such as water or a radio.",
+      specs: [["Arm", "Waveshare · 4-axis"], ["Job", "Clear debris · deliver aid"], ["Status", "Built"]],
     },
     comms: {
       tag: "SENSING",
-      title: "Antennas & sensors",
-      body: "Wireless links and the sensor mast. This is where GPS telemetry and the 360° LiDAR feed into the perception pipeline.",
-      specs: [["GPS", "Lat · Lon · Heading · Fix"], ["LiDAR", "360° point cloud"], ["Status", "Integration in progress"]],
+      title: "Sensor mast",
+      body: "A 360° LiDAR and cameras feed LiDAR + vision navigation, so AANYA can see and find its way underground with no GPS.",
+      specs: [["LiDAR", "360° scan"], ["Vision", "Camera feed"], ["Navigation", "LiDAR + vision · no GPS"], ["Status", "In progress"]],
     },
     brain: {
       tag: "ELECTRONICS BAY",
       title: "The brain",
-      body: "An NVIDIA Jetson Orin Nano runs the whole rover. It generates motor PWM directly from the Linux kernel's sysfs interface, with no microcontroller in between.",
-      specs: [["Compute", "Jetson Orin Nano"], ["OS", "Ubuntu · JetPack"], ["Motor PWM", "sysfs · pwmchip0"], ["Logic rail", "Isolated 5 V / 3 A"]],
+      body: "An NVIDIA Jetson Orin Nano runs perception and the on-device AI pilot. It sends drive commands to an Arduino Mega, which generates the motor PWM and talks to the steering servo controller.",
+      specs: [["Compute", "Jetson Orin Nano"], ["Motor control", "Arduino Mega"], ["Drivers", "3× MDD10A → 6 motors"], ["Steering", "Cytron SC08A"]],
     },
     legs: {
       tag: "SUSPENSION",
       title: "Rocker-bogie",
-      body: "Each side has a rocker and a bogie, joined across the body by a differential, so all six wheels stay on the ground over rough terrain.",
-      specs: [["Wheels", "6 driven"], ["Suspension", "Rocker-bogie"], ["Linkage", "Differential shaft"]],
+      body: "Each side has a rocker and a bogie, joined across the body by a differential, so all six wheels stay on the ground over rubble.",
+      specs: [["Wheels", "6 driven"], ["Suspension", "Rocker-bogie"], ["Linkage", "Differential"], ["Next", "Metal differential"]],
     },
     wheels: {
       tag: "DRIVETRAIN",
-      title: "6WD skid-steer",
-      body: "Left and right wheel banks are driven differentially, so AANYA can turn on the spot with a zero-radius yaw.",
-      specs: [["Motors", "6× brushed DC"], ["Drivers", "3× Cytron MDD10A"], ["Kinematics", "Skid-steer"], ["Power", "Dedicated motor rail"]],
+      title: "6WD + 4-wheel steering",
+      body: "All six wheels are driven, and the four corner wheels steer on servos, so AANYA turns tightly without dragging its tyres across rubble.",
+      specs: [["Motors", "6× brushed DC"], ["Drivers", "3× Cytron MDD10A"], ["Steering", "4 servos · Cytron SC08A"], ["Power", "Dedicated motor rail"]],
     },
   };
   const spotTag = $("#spotTag"), spotTitle = $("#spotTitle"), spotBody = $("#spotBody"), spotSpecs = $("#spotSpecs");
@@ -223,7 +234,7 @@
     ["p", "$ echo 50000 > .../pwm0/period      # 20 kHz"],
     ["p", "$ echo 17500 > .../pwm0/duty_cycle  # 35%"],
     ["p", "$ echo 1     > .../pwm0/enable"],
-    ["ok", "  motors spinning · deterministic · no MCU"],
+    ["ok", "  bench test passed · motors spinning"],
   ];
   const esc = (t) => t.replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
   function renderTerm(lines, partial = "") {
@@ -278,7 +289,7 @@
     consoleEl.dataset.mode = m;
     $$(".mode__btn").forEach((b) => b.classList.toggle("is-on", b.dataset.mode === m));
     if (m === "manual") log("MANUAL OVERDRIVE ENGAGED · AI commands ignored", true);
-    else log("AI PILOT ENGAGED · planner in control", true);
+    else log("AI PILOT ENGAGED · on-device planner · safety layer armed", true);
   }
   log("Console online · simulation mode");
   log("Waiting for rover link…");
