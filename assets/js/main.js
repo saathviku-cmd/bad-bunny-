@@ -126,6 +126,7 @@
     demoVideo.addEventListener("play", () => window.aanyaAudio && window.aanyaAudio.duck(true));
     demoVideo.addEventListener("pause", () => window.aanyaAudio && window.aanyaAudio.duck(false));
   }
+  $$(".photo img").forEach((img) => img.addEventListener("click", () => window.aanyaOpenImage && window.aanyaOpenImage(img.currentSrc || img.src, img.alt)));
   // Video slots: click for full size; a missing file shows a "coming soon" card.
   $$(".vslot video").forEach((v) => {
     v.addEventListener("error", () => v.closest(".vslot").classList.add("is-empty"));

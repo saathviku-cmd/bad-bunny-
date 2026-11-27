@@ -26,7 +26,9 @@ Cut from the team's test film, plus a trailer rendered in code from the CAD rend
 |---|---|---|
 | `hero.mp4` | Hero background loop | Code-rendered trailer, no titles |
 | `trailer.mp4` | "Watch the trailer" button, In Action player | 16 s trailer with titles |
-| `aanya-film.mp4` | Main demo video (top of page, "Watch the demo" button), In Action player | Full 2:48 film |
+| `media/AANYA_AYA_Demo.mp4` | Main demo video (top of page, "Watch the demo" button); poster QR code | 95 s video demonstration |
+| `media/AANYA_Presentation.pdf` | "Open our presentation" button; poster QR code | NBA presentation |
+| `aanya-film.mp4` | In Action player, "Full test film" link | Full 2:48 film |
 | `aya-fpv.mp4` | Demo section, "AYA flying" slot | Drone FPV flight (shows "coming soon" until the file is added) |
 | `drive.mp4`, `arm.mp4`, `grab.mp4`, `lights.mp4`, `dashboard.mp4` | In Action player | Individual tests |
 
@@ -50,6 +52,8 @@ pip install cadquery-ocp trimesh scipy
 python tools/step_to_glb.py "assembly final.step" model-full.glb
 npx gltfpack -i model-full.glb -o assets/model/aanya.glb -kn -km -cc   # compress (~2.4 MB)
 ```
+
+`assets/model/aya-frame.glb` is the AYA drone frame, converted from `AYA_frame_v3.stl` (mm, Z-up → metres, Y-up) with trimesh, then `gltfpack -kn -km -cc -si 0.6` (~470 KB). The viewer's "AANYA rover / AYA frame" buttons switch between the two.
 
 Part names shown on the site come from `tools/part_names.json` (rename rules, translations of vendor part names, which assemblies to split). Edit it and re-run to change what visitors see. STEP files are git-ignored.
 

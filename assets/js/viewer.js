@@ -20,6 +20,7 @@
 
   // What each kind of part does, matched against the CAD part names.
   const ROLES = [
+    [/^aya/i, "Drone frame", "AYA's one-piece lattice frame, shaped with generative design in Autodesk Fusion and 3D-printed in PLA / PA6-CF. 79 g printed, drop-tested."],
     [/ST3215/i, "Bus servo", "A Feetech ST3215 serial bus servo. Four of them move the arm's base, shoulder, elbow and gripper."],
     [/General Driver/i, "Arm controller", "The arm's control board. It drives the bus servos and talks to the rover's brain."],
     [/OLED/i, "Display", "Small status screen on the arm's control board."],
@@ -88,7 +89,6 @@
 
   /* ---------- state ---------- */
   let model = null, parts = [], groups = new Map(), selected = null, hovered = null, mmPerUnit = 1;
-  const modelCenter = new THREE.Vector3();
   let home = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   let fly = null;
 
@@ -109,32 +109,33 @@
     }).catch(onError || (() => {}));
   }
 
-  const src = root.dataset.model;
+  // Several models share the viewer (the rover and the drone frame). Each loads once and is cached.
   const loader = new THREE.GLTFLoader();
-  if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder); // model is packed with gltfpack -cc
-  loadModel(loader, src, (gltf) => {
-    model = gltf.scene;
-    // Normalise: centre on the floor, scale to ~4 units across.
-    const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
-    const s = 4 / Math.max(size.x, size.y, size.z);
-    mmPerUnit = 1000 / s; // GLB is in metres (step_to_glb.py)
-    model.scale.setScalar(s);
-    box.setFromObject(model);
-    const c = box.getCenter(new THREE.Vector3());
-    model.position.sub(new THREE.Vector3(c.x, box.min.y, c.z));
-    scene.add(model);
-    model.updateMatrixWorld(true);
-    new THREE.Box3().setFromObject(model).getCenter(modelCenter);
-    const radius = Math.max(size.x, size.z) * s * 0.75;
-    floor.scale.setScalar(radius * 2.2);
+  if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder); // models are packed with gltfpack -cc
+  const tabs = [...root.querySelectorAll("[data-model-src]")];
+  const cache = new Map();
+  let current = null, intro = "";
 
-    model.traverse((o) => {
+  function prepare(scn) {
+    // Normalise: centre on the floor, scale to ~4 units across.
+    const box = new THREE.Box3().setFromObject(scn), size = box.getSize(new THREE.Vector3());
+    const s = 4 / Math.max(size.x, size.y, size.z);
+    scn.scale.setScalar(s);
+    box.setFromObject(scn);
+    const c = box.getCenter(new THREE.Vector3());
+    scn.position.sub(new THREE.Vector3(c.x, box.min.y, c.z));
+    scn.updateMatrixWorld(true);
+    const center = new THREE.Box3().setFromObject(scn).getCenter(new THREE.Vector3());
+    const radius = Math.max(size.x, size.z) * s * 0.75;
+    const e = { model: scn, parts: [], groups: new Map(), mmPerUnit: 1000 / s, radius, // GLBs are in metres
+      home: { target: new THREE.Vector3(0, box.getSize(new THREE.Vector3()).y * 0.4, 0), pos: new THREE.Vector3(radius * 1.5, radius * 1.0, radius * 1.9) } };
+
+    scn.traverse((o) => {
       if (!o.isMesh) return;
-      // three.js turns spaces in node names into underscores; undo that for display.
       // Use the nearest real part name: gltfpack keeps names on the parent node, and
       // three.js names bare meshes "mesh_0" and turns spaces into underscores.
       let n = o, raw = "";
-      while (n && n !== model) { if (n.name && !/^mesh_?\d*$/i.test(n.name)) { raw = n.name; break; } n = n.parent; }
+      while (n && n !== scn) { if (n.name && !/^mesh_?\d*$/i.test(n.name)) { raw = n.name; break; } n = n.parent; }
       const name = (raw || "Part").replace(/_/g, " ").replace(/\s+/g, " ").trim();
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
       const base = o.material && o.material.color ? o.material.color.clone() : new THREE.Color(0x9aa0a8);
@@ -144,32 +145,60 @@
       });
       // explode direction, in the mesh's parent space
       const wc = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-      const dir = wc.clone().sub(modelCenter); dir.y *= 0.6;
+      const dir = wc.clone().sub(center); dir.y *= 0.6;
       if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0);
       const p0 = o.parent.worldToLocal(wc.clone()), p1 = o.parent.worldToLocal(wc.clone().add(dir));
       o.userData = { name, key: groupKey(name), basePos: o.position.clone(), localDir: p1.sub(p0) };
-      parts.push(o);
+      e.parts.push(o);
       const k = o.userData.key;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(o);
+      if (!e.groups.has(k)) e.groups.set(k, []);
+      e.groups.get(k).push(o);
     });
+    return e;
+  }
 
-    home.target.set(0, box.getSize(new THREE.Vector3()).y * 0.4, 0);
-    home.pos.set(radius * 1.5, radius * 1.0, radius * 1.9);
+  function show(e) {
+    if (model) scene.remove(model);
+    ({ model, parts, groups, mmPerUnit, home } = e);
+    scene.add(model);
+    floor.scale.setScalar(e.radius * 2.2);
     camera.position.copy(home.pos); controls.target.copy(home.target);
-    controls.maxDistance = radius * 6;
-    buildList();
+    controls.maxDistance = e.radius * 6;
+    fly = null; hovered = null;
+    ui.explode.value = 0; ui.explode.dispatchEvent(new Event("input"));
+    ui.explode.parentElement.hidden = parts.length < 2;
+    buildList(); select(null);
     root.classList.add("is-loaded");
     ui.status.hidden = true;
     resize();
-  }, (e) => {
-    if (e.lengthComputable) ui.status.textContent = `Loading 3D model · ${Math.round((e.loaded / e.total) * 100)}%`;
-  }, () => {
-    root.classList.add("is-missing");
-    const fb = root.querySelector(".viewer__missing video");
-    if (fb) fb.play().catch(() => {});
-    ui.status.textContent = "";
-  });
+  }
+
+  function open(src) {
+    current = src;
+    const tab = tabs.find((b) => b.dataset.modelSrc === src);
+    tabs.forEach((b) => b.classList.toggle("is-on", b === tab));
+    intro = tab ? tab.dataset.intro : "";
+    if (cache.has(src)) return show(cache.get(src));
+    ui.status.hidden = false; ui.status.textContent = "Loading 3D model…";
+    loadModel(loader, src, (gltf) => {
+      const e = prepare(gltf.scene);
+      cache.set(src, e);
+      if (current === src) show(e);
+    }, (ev) => {
+      if (ev.lengthComputable && current === src) ui.status.textContent = `Loading 3D model · ${Math.round((ev.loaded / ev.total) * 100)}%`;
+    }, () => {
+      if (current !== src) return;
+      ui.status.textContent = "";
+      if (model) { ui.status.textContent = "Couldn't load this model"; return; }
+      root.classList.add("is-missing");
+      const fb = root.querySelector(".viewer__missing video");
+      if (fb) fb.play().catch(() => {});
+    });
+  }
+  tabs.forEach((b) => b.addEventListener("click", () => open(b.dataset.modelSrc)));
+  // Links elsewhere on the page (e.g. "Spin the frame in 3D") can pick the model too.
+  document.querySelectorAll("[data-open-model]").forEach((a) => a.addEventListener("click", () => open(a.dataset.openModel)));
+  open(root.dataset.model);
 
   /* ---------- parts list ---------- */
   function buildList() {
@@ -210,7 +239,7 @@
     if (!key) {
       ui.name.textContent = "Click any part";
       ui.meta.textContent = "Drag to rotate · scroll or pinch to zoom · right-drag to pan";
-      ui.desc.textContent = "Every part here comes straight from our CAD assembly in Autodesk Fusion.";
+      ui.desc.textContent = intro || "Every part here comes straight from our CAD in Autodesk Fusion.";
       paint(); return;
     }
     const meshes = groups.get(key);

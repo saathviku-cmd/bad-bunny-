@@ -36,7 +36,7 @@
       { "@type": "Person", "name": "UK Saathvik", "jobTitle": "Electrical and Electronics Lead" },
       { "@type": "Person", "name": "Mugunth S", "jobTitle": "Automation and AI Lead" },
       { "@type": "Person", "name": "Shreyas S", "jobTitle": "Mechanical Lead" },
-      { "@type": "Person", "name": "Keshvamurthy Y C", "jobTitle": "Mentor and Guide" },
+      { "@type": "Person", "name": "Keshava Murthy Y C", "honorificPrefix": "Prof.", "jobTitle": "Guide" },
       { "@type": "Person", "name": "Shanmukha Nagaraj", "honorificPrefix": "Prof. (Dr.)", "jobTitle": "Faculty Advisor; Professor and Head, Department of Mechanical Engineering, RVCE" }
     ],
     "knowsAbout": ["Search and rescue robotics", "GPS-denied navigation", "Drones", "Robotics", "Autonomous rovers", "Rocker-bogie suspension", "NVIDIA Jetson", "Robotic arms", "Edge AI"]
@@ -140,6 +140,10 @@
               <ul class="checks checks--sm"><li>IR camera finds survivors by body heat, in the dark and through smoke</li><li>Flies ahead to spot hazards before anyone goes in</li><li>Lands back on AANYA to recharge</li></ul>
             </article>
           </div>
+          <div class="loopwrap reveal">
+            <p class="kicker">The mission loop</p>
+            <ol class="loop"><li>Take off from AANYA</li><li>Scout with the camera</li><li>Target sent to the rover</li><li>Rover drives, arm picks up</li><li>Drone flies back</li><li>Funnel centres, magnet locks</li><li>DETECT confirms, charge at 16.8 V</li><li>Ready for the next take-off</li></ol>
+          </div>
           <p class="also reveal"><b>Also built for:</b> wildlife monitoring and anti-poaching patrols under forest canopy, where GPS is unreliable too.</p>
           <div class="impact reveal">
             <div><p class="kicker">Who it's for</p><ul class="chips"><li>NDRF / SDRF rescue teams</li><li>Tunnel builders</li><li>Mines</li><li>Forest departments</li></ul></div>
@@ -160,15 +164,16 @@
         <div class="section__head reveal">
           <p class="kicker">02 — Watch it work</p>
           <h2 class="h2">The demo.</h2>
-          <p class="muted">Real test footage first. Click any clip below to play it full size.</p>
+          <p class="muted">Our video demonstration: the rover electronics, AYA's bench check and the lattice-frame drop test. The same video the QR code on our poster opens.</p>
         </div>
         <div class="demo__main reveal">
-          <video id="demoVideo" src="assets/video/aanya-film.mp4" poster="assets/img/still-intro.jpg" controls playsinline preload="metadata"></video>
-          <span class="tag">REAL TEST FOOTAGE</span>
+          <video id="demoVideo" src="media/AANYA_AYA_Demo.mp4" poster="assets/img/still-demo.jpg" controls playsinline preload="metadata"></video>
+          <span class="tag">REAL FOOTAGE</span>
         </div>
+        <p class="demo__links reveal"><a class="btn btn--ghost btn--sm" href="media/AANYA_Presentation.pdf" target="_blank" rel="noopener">Open our presentation (PDF)</a><a class="btn btn--ghost btn--sm" href="assets/video/aanya-film.mp4" target="_blank" rel="noopener">Full 2:48 test film</a></p>
         <div class="vslots">
           <figure class="vslot reveal"><div class="vslot__media"><video src="assets/video/drive.mp4" poster="assets/img/still-drive.jpg" muted loop playsinline preload="none" class="autoplay-visible"></video><span class="vslot__empty">Video coming soon</span><span class="tag">REAL</span></div><figcaption><b>AANYA driving</b>The rover platform on a test floor</figcaption></figure>
-          <figure class="vslot reveal"><div class="vslot__media"><video src="assets/video/aya-fpv.mp4" muted loop playsinline preload="metadata" class="autoplay-visible"></video><span class="vslot__empty">FPV flight video<br>coming soon</span><span class="tag">REAL · FPV</span></div><figcaption><b>AYA flying</b>Onboard FPV from the Caddx Ratel 2</figcaption></figure>
+          <figure class="vslot reveal"><div class="vslot__media"><video src="assets/video/aya-fpv.mp4" muted loop playsinline preload="metadata" class="autoplay-visible"></video><span class="vslot__empty">FPV flight video<br>coming soon</span><span class="tag">REAL · FPV</span></div><figcaption><b>AYA flight · FPV</b>Onboard view from the Caddx Ratel 2</figcaption></figure>
           <figure class="vslot reveal"><div class="vslot__media"><video src="assets/video/trailer.mp4" poster="assets/img/still-trailer.jpg" muted loop playsinline preload="none" class="autoplay-visible"></video><span class="vslot__empty">Render coming soon</span><span class="tag tag--render">RENDER</span></div><figcaption><b>Render video</b>From our Autodesk Fusion CAD</figcaption></figure>
         </div>
       </div>
@@ -179,11 +184,15 @@
       <div class="wrap">
         <div class="section__head">
           <p class="kicker">03 — Take it apart in 3D</p>
-          <h2 class="h2">Explore AANYA in 3D.</h2>
-          <p class="muted">Straight from our CAD assembly in Autodesk Fusion. Drag to rotate, zoom right in, explode the assembly and click any part to see what it does.</p>
+          <h2 class="h2">Explore AANYA and AYA in 3D.</h2>
+          <p class="muted">Straight from our CAD in Autodesk Fusion. Switch between the rover and the drone frame, drag to rotate, zoom right in, explode the rover and click any part to see what it does.</p>
         </div>
         <div class="viewer">
           <div class="viewer__stage">
+            <div class="viewer__models" role="group" aria-label="Choose a model">
+              <button type="button" class="is-on" data-model-src="assets/model/aanya.glb" data-intro="Every part here comes straight from our CAD assembly in Autodesk Fusion.">AANYA rover</button>
+              <button type="button" data-model-src="assets/model/aya-frame.glb" data-intro="AYA's lattice frame (v3), shaped with generative design and 3D-printed in one piece. The printed frame weighs 79 g.">AYA frame</button>
+            </div>
             <canvas id="viewerCanvas" class="viewer__canvas" aria-label="Interactive 3D model of the AANYA rover"></canvas>
             <p class="viewer__status" id="viewerStatus">Loading 3D model…</p>
             <div class="viewer__missing">
@@ -265,6 +274,7 @@
         </div>
         <div class="reveal">
           <p class="lead">Team AANYA is a group of students from <b>RV College of Engineering (RVCE), Bengaluru</b> who wanted to build real field robots, not kits. Six wheels, one arm, one drone, and a lot of late nights. We designed everything in CAD, built it by hand, wired every motor driver and wrote the control stack ourselves.</p>
+          <p class="project"><span>Experiential Learning project · V Sem · ACY 2026–27</span><b>AANYA–AYA: Autonomous drone docking and recharging on a rough-terrain rover</b></p>
           <p class="affil"><img src="assets/img/rvce-logo.png" alt="RVCE logo" width="160" height="148" /><span><b>RV College of Engineering</b>Department of Mechanical Engineering · Bengaluru</span></p>
           <p class="muted">The result is an air-ground team. <b>AANYA</b> is a rocker-bogie rover with a 4-axis arm and an onboard NVIDIA Jetson. <b>AYA</b> is a 5-inch drone that rides on it, flies ahead with an IR camera and comes back to dock and recharge. A human can always take back control in an instant.</p>
         </div>
@@ -280,7 +290,7 @@
         <div class="stat reveal"><b data-count="2">2</b><span>Robots, one team</span></div>
         <div class="stat reveal"><b data-count="6">6</b><span>Driven wheels</span></div>
         <div class="stat reveal"><b data-count="4">4</b><span>Servo-steered wheels</span></div>
-        <div class="stat reveal"><b data-count="4">4</b><span>Arm axes</span></div>
+        <div class="stat reveal"><b data-count="79" data-suffix=" g">79 g</b><span>Printed AYA frame</span></div>
         <div class="stat reveal"><b data-count="60" data-suffix="s">60s</b><span>Full-load stress test</span></div>
       </div>
     </section>
@@ -304,10 +314,10 @@
             </div>
           </article>
           <article class="mentor reveal">
-            <div class="mentor__ph"><img src="assets/img/team/keshvamurthy.jpg" alt="Keshvamurthy Y C" loading="lazy" width="640" height="800" /></div>
+            <div class="mentor__ph"><img src="assets/img/team/keshvamurthy.jpg" alt="Prof. Keshava Murthy Y C" loading="lazy" width="640" height="800" /></div>
             <div class="mentor__body">
-              <span class="member__tag">Mentor &amp; guide</span>
-              <h4>Keshvamurthy&nbsp;Y&nbsp;C</h4>
+              <span class="member__tag">Guide</span>
+              <h4>Prof. Keshava Murthy Y&nbsp;C</h4>
               <p>Our mentor and guide, who has helped us at every stage of building AANYA.</p>
             </div>
           </article>
@@ -318,24 +328,28 @@
             <div class="member__ph"><img src="assets/img/team/chaitanya.jpg" alt="Chaitanya Vishwakarma" loading="lazy" width="640" height="800" /></div>
             <span class="member__tag">Team captain</span>
             <h4>Chaitanya Vishwakarma</h4>
+            <span class="member__usn">1RV24ME022</span>
             <p>Leads the team and ties the subsystems together.</p>
           </article>
           <article class="member reveal">
             <div class="member__ph"><img src="assets/img/team/saathvik.jpg" alt="UK Saathvik" loading="lazy" width="640" height="800" /></div>
             <span class="member__tag">ELEC · Lead</span>
             <h4>UK Saathvik</h4>
+            <span class="member__usn">1RV24ME119</span>
             <p>Electrical &amp; electronics lead: power, motor drivers and wiring.</p>
           </article>
           <article class="member reveal">
             <div class="member__ph"><img src="assets/img/team/mugunth.jpg" alt="Mugunth S" loading="lazy" width="640" height="800" /></div>
             <span class="member__tag">SOFT · Lead</span>
             <h4>Mugunth S</h4>
+            <span class="member__usn">1RV24ME064</span>
             <p>Automation &amp; AI lead: control software, autonomy and the AI pilot.</p>
           </article>
           <article class="member reveal">
             <div class="member__ph"><img src="assets/img/team/shreyas.jpg" alt="Shreyas S" loading="lazy" width="640" height="800" /></div>
             <span class="member__tag">MECH · Lead</span>
             <h4>Shreyas S</h4>
+            <span class="member__usn">1RV24ME101</span>
             <p>Mechanical lead: chassis, rocker-bogie suspension and the arm.</p>
           </article>
         </div>
@@ -405,12 +419,12 @@
           <article class="spec reveal">
             <span class="spec__icon">◉</span><span class="status status--progress">In progress</span>
             <h4>Perception</h4>
-            <p>LiDAR + vision navigation: a 360° LiDAR and cameras let AANYA see and find its way without GPS.</p>
+            <p>LiDAR + vision navigation: a YDLidar 360° scanner and a webcam let AANYA map, avoid obstacles and find the pad and target without GPS.</p>
           </article>
           <article class="spec reveal">
             <span class="spec__icon">⇄</span><span class="status status--progress">In progress</span>
             <h4>AI pilot</h4>
-            <p>A local planner on the Jetson picks the route. A separate safety layer checks every command and can stop the rover, and a gamepad overrides instantly.</p>
+            <p>A local LLM planner on the Jetson picks the goals and route. A separate safety layer checks every command and can stop the rover, and a gamepad overrides instantly.</p>
           </article>
           <article class="spec reveal">
             <span class="spec__icon">⏻</span><span class="status status--plan">Planned</span>
@@ -422,6 +436,20 @@
             <h4>Drone dock</h4>
             <p>A landing pad on the rover where AYA locks down and recharges. See Dock + OBC below.</p>
           </article>
+        </div>
+        <div class="arch reveal">
+          <p class="kicker">System architecture</p>
+          <div class="arch__cols">
+            <div><h4>1 · Sensing</h4><ul><li><b>YDLidar 360°</b>Mapping, obstacles</li><li><b>Webcam</b>Vision, pad &amp; target</li><li><b>Drone camera</b>Aerial scouting</li><li><b>DETECT line</b>Drone seated on the pad</li></ul></div>
+            <div><h4>2 · Processing &amp; drive</h4><ul><li><b>Jetson Orin Nano</b>Perception, local LLM planner</li><li><b>USB → Arduino Mega</b>Real-time I/O</li><li><b>3× Cytron MDD10A</b>6 DC motors, left / right ganged</li><li><b>Cytron SC08A</b>4 corner steering servos</li></ul></div>
+            <div><h4>3 · Docking &amp; arm</h4><ul><li><b>ESP32-S3 dock controller</b>12–25 V in</li><li><b>Ø56 mm contact puck</b>CHG+ · DETECT · DATA · GND</li><li><b>Electromagnet</b>≥ 35 N lock</li><li><b>Waveshare arm</b>4-axis</li></ul></div>
+          </div>
+          <p class="arch__power"><b>Power</b>4S 14.8 V pack → DC MCB → Matek PDB → motor drivers, servo driver, separate bucks for the Jetson and arm, and the dock. Segregated rails, single-point ground.</p>
+        </div>
+        <div class="photos photos--3">
+          <figure class="photo reveal"><img src="assets/img/build/rover-chassis.jpg" alt="Rover chassis: rocker-bogie, aluminium frame, robotic arm" loading="lazy" /><figcaption>Rover chassis: rocker-bogie, aluminium frame, robotic arm</figcaption></figure>
+          <figure class="photo reveal"><img src="assets/img/build/ebay.jpg" alt="Electronics bay: Jetson Orin Nano, Arduino Mega, 3× MDD10A, bucks" loading="lazy" /><figcaption>Electronics bay: Jetson Orin Nano, Arduino Mega, 3× MDD10A, bucks</figcaption></figure>
+          <figure class="photo reveal"><img src="assets/img/build/steering.jpg" alt="Drive motor and steering on the aluminium frame" loading="lazy" /><figcaption>Drive motor and steering on the aluminium frame</figcaption></figure>
         </div>
       </div>
     </section>
@@ -436,14 +464,8 @@
         </div>
         <div class="aya__grid">
           <figure class="aya__art reveal">
-            <svg viewBox="0 0 240 240" class="quad" role="img" aria-label="Top view of the AYA quadcopter with prop guards">
-              <path class="quad__arms" d="M60 60 L180 180 M180 60 L60 180"/>
-              <g class="quad__guard"><circle cx="60" cy="60" r="46"/><circle cx="180" cy="60" r="46"/><circle cx="60" cy="180" r="46"/><circle cx="180" cy="180" r="46"/></g>
-              <g><path class="p" d="M24 60 H96"/><path class="p" d="M144 60 H216"/><path class="p" d="M24 180 H96"/><path class="p" d="M144 180 H216"/></g>
-              <rect class="quad__body" x="98" y="90" width="44" height="60" rx="8"/>
-              <circle class="quad__ir" cx="120" cy="100" r="5"/>
-            </svg>
-            <figcaption>AYA · top view · photos coming soon</figcaption>
+            <img src="assets/img/build/aya-drone.jpg" alt="AYA drone with its camera, during a bench check" />
+            <figcaption>AYA with camera · bench check</figcaption>
           </figure>
           <div class="reveal">
             <ul class="specs">
@@ -455,23 +477,26 @@
               <li><span>Battery</span><b>4S · 850 mAh</b></li>
               <li><span>Radio</span><b>ExpressLRS (ELRS)</b></li>
               <li><span>Prop guards</span><b>Rim-style</b></li>
+              <li><span>Frame weight</span><b>79 g · printed v3</b></li>
+              <li><span>Tested</span><b>Bench check · drop / impact test</b></li>
               <li><span>Payload</span><b>IR thermal camera · in progress</b></li>
             </ul>
+            <a href="#explore" class="btn btn--ghost btn--sm aya__3d" data-open-model="assets/model/aya-frame.glb">Spin the frame in 3D</a>
           </div>
         </div>
         <div class="spec-grid">
           <article class="spec reveal">
-            <span class="spec__icon">△</span><span class="status status--built">Flying</span>
+            <span class="spec__icon">△</span><span class="status status--built">Built · drop-tested</span>
             <h4>Airframe</h4>
-            <p>Frame shaped with generative design in Autodesk Fusion and 3D-printed in PLA and carbon-fibre nylon (PA6-CF): light where it can be, strong where it crashes.</p>
+            <p>Frame shaped with generative design in Autodesk Fusion and 3D-printed in PLA and carbon-fibre nylon (PA6-CF): light where it can be, strong where it crashes. The printed frame weighs 79 g.</p>
           </article>
           <article class="spec reveal">
-            <span class="spec__icon">⚡</span><span class="status status--built">Flying</span>
+            <span class="spec__icon">⚡</span><span class="status status--built">Bench-tested</span>
             <h4>Power &amp; flight</h4>
-            <p>GEPRC 2105.5 2650KV motors on a 4S 850 mAh pack, flown on a SpeedyBee F405 stack.</p>
+            <p>GEPRC 2105.5 2650KV motors on a 4S 850 mAh pack, run by a SpeedyBee F405 stack.</p>
           </article>
           <article class="spec reveal">
-            <span class="spec__icon">◉</span><span class="status status--built">Flying</span>
+            <span class="spec__icon">◉</span><span class="status status--built">Built</span>
             <h4>FPV &amp; radio</h4>
             <p>Caddx Ratel 2 low-light FPV camera and an ELRS control link.</p>
           </article>
@@ -491,6 +516,13 @@
             <p>AprilTag-guided landing on AANYA’s dock, so the pair can work without a pilot.</p>
           </article>
         </div>
+        <div class="photos photos--5">
+          <figure class="photo reveal"><img src="assets/img/build/frame-hand.jpg" alt="3D-printed lattice frame" loading="lazy" /><figcaption>3D-printed lattice frame</figcaption></figure>
+          <figure class="photo reveal"><img src="assets/img/build/frame-cam.jpg" alt="Frame with camera mount" loading="lazy" /><figcaption>Frame with camera mount</figcaption></figure>
+          <figure class="photo reveal"><img src="assets/img/build/frame-drop.jpg" alt="Frame drop / impact test" loading="lazy" /><figcaption>Frame drop / impact test</figcaption></figure>
+          <figure class="photo reveal"><img src="assets/img/build/frame-79g.jpg" alt="79 g on the scale" loading="lazy" /><figcaption>79 g on the scale</figcaption></figure>
+          <figure class="photo reveal"><img src="assets/img/build/aya-motors.jpg" alt="Motors and props check" loading="lazy" /><figcaption>Motors and props check</figcaption></figure>
+        </div>
       </div>
     </section>
 
@@ -501,18 +533,18 @@
           <p class="kicker">08 — Dock + OBC</p>
           <h2 class="h2">Land. Lock. Charge.</h2>
           <p class="muted">AYA lands on AANYA, locks down and recharges, with the safety built into the hardware, not just the code.</p>
-          <span class="status status--plan">Designed · build next</span>
+          <span class="status status--plan">Designed · docking trials next</span>
         </div>
         <div class="dock__grid">
           <article class="dockcard reveal">
             <span class="badge badge--cyan">ON THE ROVER · THE DOCK</span>
             <h3>Funnel cone + electromagnet</h3>
             <ol class="steps">
-              <li><b>Land</b>A funnel cone guides AYA to the centre of the pad, even if it touches down off-target.</li>
-              <li><b>Lock</b>An electromagnet holds the drone down while the rover drives over rough ground.</li>
-              <li><b>Charge</b>An ESP32-S3 dock controller handles detection, locking and charging.</li>
+              <li><b>Land</b>Vision-guided descent onto a Ø200 mm deck. A 110 mm funnel self-centres AYA's Ø56 mm contact puck, even if it touches down off-target.</li>
+              <li><b>Lock</b>An electromagnet (≥ 35 N) holds the drone down while the rover drives over rough ground.</li>
+              <li><b>Charge</b>The puck's DETECT line (10 kΩ) confirms a seated drone. The ESP32-S3 dock then charges the 4S pack at 16.8 V, ≤ 2 A, and reports status over UART.</li>
             </ol>
-            <ul class="checks checks--sm"><li>Hardware-gated charging: two transistors in series must both switch on</li><li>The E-stop physically breaks the drone-detect line, so charging stops even if software hangs</li></ul>
+            <ul class="checks checks--sm"><li>Hardware-gated charging: two transistors in series must both switch on</li><li>The E-stop physically breaks the drone-detect line, so charging stops even if software hangs</li><li>Four puck rings: CHG+ · DETECT · DATA (UART 115200) · GND</li></ul>
           </article>
           <article class="dockcard reveal">
             <span class="badge badge--cyan">ON THE DRONE · OBC-BMS</span>
@@ -526,6 +558,17 @@
             </ul>
             <p class="muted small">It watches every cell, but a battery warning can never switch the motors off in the air. It warns, logs and lets the pilot land.</p>
           </article>
+        </div>
+        <div class="targets reveal">
+          <p class="kicker">Targets we will test against</p>
+          <ul>
+            <li><b>≥ 90 %</b>successful docks over 50 landings</li>
+            <li><b>± 5 cm</b>landing accuracy from pad centre</li>
+            <li><b>&lt; 60 min</b>full charge of the 850 mAh 4S pack</li>
+            <li><b>0</b>false charging events</li>
+            <li><b>≥ 3</b>drone charges per rover battery</li>
+            <li><b>Stretch</b>docking on a moving rover</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -725,8 +768,8 @@
           <h2 class="h2">Where we are.<br>Where we're going.</h2>
         </div>
         <div class="roadmap">
-          <article class="phase phase--now reveal"><span class="phase__when">Now</span><ul><li>AYA drone flying <span class="status status--built">Built</span></li><li>AANYA rover platform <span class="status status--built">Built</span></li><li>Dock + OBC designed <span class="status status--plan">Designed</span></li></ul></article>
-          <article class="phase reveal"><span class="phase__when">+3 months</span><ul><li>Metal differential</li><li>Hardware E-stop</li><li>Dock built</li><li>IR camera flying on AYA</li></ul></article>
+          <article class="phase phase--now reveal"><span class="phase__when">Now</span><ul><li>AYA drone assembled, bench- and drop-tested <span class="status status--built">Built</span></li><li>AANYA rover platform <span class="status status--built">Built</span></li><li>Dock + OBC designed, ESP32-S3 dock in development <span class="status status--plan">Designed</span></li></ul></article>
+          <article class="phase reveal"><span class="phase__when">+3 months</span><ul><li>Metal differential</li><li>Hardware E-stop</li><li>Dock built</li><li>First flights, then the IR camera on AYA</li></ul></article>
           <article class="phase reveal"><span class="phase__when">+6 months</span><ul><li>AprilTag autonomous docking</li><li>SLAM mapping of GPS-denied spaces</li></ul></article>
           <article class="phase reveal"><span class="phase__when">+12 months</span><ul><li>Field pilot with an SDRF team or a tunnel contractor</li></ul></article>
         </div>
@@ -737,7 +780,14 @@
           <li class="done reveal"><b>Power isolation</b><span>Brownouts traced and fixed with a dual-rail architecture.</span></li>
           <li class="done reveal"><b>Stress validated</b><span>60 s combined drive + arm load on the bench, zero brownouts.</span></li>
           <li class="done reveal"><b>Dashboard v1</b><span>Mission control running: camera, LiDAR view, telemetry, gamepad.</span></li>
-          <li class="done reveal"><b>AYA flying</b><span>Generative-design frame printed, built and flown with FPV.</span></li>
+          <li class="done reveal"><b>AYA built</b><span>Lattice frame printed (79 g) and drop-tested; drone assembled and bench-checked.</span></li>
+        </ol>
+        <p class="kicker crew__sub">Key references</p>
+        <ol class="refs">
+          <li>J. Biesiadecki and M. Maimone, “The Mars Exploration Rover surface mobility flight software,” IEEE Aerospace Conf., 2006.</li>
+          <li>J. M. Daly, Y. Ma and S. L. Waslander, “Coordinated landing of a quadrotor on a skid-steered ground vehicle in the presence of time delays,” Autonomous Robots, vol. 38, no. 2, pp. 179–191, 2015.</li>
+          <li>E. Olson, “AprilTag: A robust and flexible visual fiducial system,” Proc. IEEE ICRA, 2011, pp. 3400–3407.</li>
+          <li>S. Macenski, T. Foote, B. Gerkey, C. Lalancette and W. Woodall, “Robot Operating System 2: Design, architecture, and uses in the wild,” Science Robotics, vol. 7, no. 66, 2022.</li>
         </ol>
       </div>
     </section>
@@ -756,6 +806,8 @@
           <figure class="shot reveal"><img src="assets/img/still-arm.jpg" alt="AANYA's robotic arm raised during a test" loading="lazy"><figcaption>Test · arm up</figcaption></figure>
           <figure class="shot reveal"><img src="assets/img/still-grab.jpg" alt="AANYA's gripper taking an object from a hand" loading="lazy"><figcaption>Test · gripper pick</figcaption></figure>
           <figure class="shot reveal"><img src="assets/img/still-intro.jpg" alt="Team AANYA title card with the rover" loading="lazy"><figcaption>Team AANYA</figcaption></figure>
+          <figure class="shot reveal"><img src="assets/img/build/aya-drone.jpg" alt="AYA drone with camera" loading="lazy"><figcaption>AYA · bench check</figcaption></figure>
+          <figure class="shot reveal"><img src="assets/img/build/frame-hand.jpg" alt="AYA 3D-printed lattice frame" loading="lazy"><figcaption>AYA · lattice frame</figcaption></figure>
           <figure class="shot shot--wide reveal"><img src="assets/img/render-side.webp" alt="AANYA CAD render, side view showing the leg linkage" loading="lazy"><figcaption>CAD render · side</figcaption></figure>
         </div>
       </div>
