@@ -127,49 +127,83 @@
       loader.parse(buf.buffer, "", onLoad, onError);
     }).catch(onError || (() => {}));
   }
-  // Swap the sketch for a point cloud sampled from the real CAD model, when it loads.
+  // Sample points evenly over a model's surface area, so flat panels show up as well as detailed
+  // parts. The result is centred, standing on y = 0 and `width` units across.
+  function sampleSurface(root, keep, width) {
+    root.updateMatrixWorld(true);
+    const tris = [], area = [];
+    let total = 0;
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3();
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index;
+      const count = idx ? idx.count : pos.count;
+      for (let i = 0; i < count; i += 3) {
+        const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
+        A.fromBufferAttribute(pos, ia).applyMatrix4(o.matrixWorld);
+        B.fromBufferAttribute(pos, ib).applyMatrix4(o.matrixWorld);
+        C.fromBufferAttribute(pos, ic).applyMatrix4(o.matrixWorld);
+        const ar = t1.subVectors(B, A).cross(t2.subVectors(C, A)).length() / 2;
+        if (ar <= 0) continue;
+        tris.push(A.x, A.y, A.z, B.x, B.y, B.z, C.x, C.y, C.z);
+        total += ar; area.push(total);
+      }
+    });
+    const out = new Float32Array(keep * 3), box = new THREE.Box3();
+    for (let i = 0; i < keep; i++) {
+      const r = Math.random() * total;
+      let lo = 0, hi = area.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (area[mid] < r) lo = mid + 1; else hi = mid; }
+      let u = Math.random(), w = Math.random();
+      if (u + w > 1) { u = 1 - u; w = 1 - w; }
+      const k = lo * 9;
+      for (let d = 0; d < 3; d++) out[i * 3 + d] = tris[k + d] + u * (tris[k + 3 + d] - tris[k + d]) + w * (tris[k + 6 + d] - tris[k + d]);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(out, 3));
+    box.setFromBufferAttribute(g.attributes.position);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const s = width / Math.max(size.x, size.z);
+    g.translate(-c.x, -box.min.y, -c.z); g.scale(s, s, s);
+    return g;
+  }
+
+  // AYA, the drone, hovers beside the rover: a point cloud of its real printed frame,
+  // with spinning props inside rim-style guards at the four motor mounts.
+  // droneGroup holds the hover position and a tilt toward the camera; droneSpin turns the drone.
+  const droneGroup = new THREE.Group(), droneSpin = new THREE.Group(), droneBase = new THREE.Vector3(), props = [];
+  droneGroup.add(droneSpin); scene.add(droneGroup);
+  function buildDrone(g) {
+    droneSpin.add(new THREE.Points(g, new THREE.PointsMaterial({ color: TEAL, size: 0.03, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
+    // Motor mounts: the outermost point in each diagonal quadrant, pulled in slightly.
+    const pos = g.attributes.position, best = [0, 0, 0, 0].map(() => ({ d: -1, x: 0, z: 0 }));
+    let top = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), q = (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0), d = Math.abs(x) + Math.abs(z);
+      if (d > best[q].d) best[q] = { d, x, z };
+      top = Math.max(top, pos.getY(i));
+    }
+    const span = Math.max(...best.map((m) => Math.hypot(m.x, m.z)));
+    const r = span * 0.42, mat = new THREE.PointsMaterial({ color: TEAL, size: 0.028, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
+    best.forEach((m) => {
+      const cx = m.x * 0.86, cz = m.z * 0.86, y = top * 0.55;
+      const guard = pointsFrom((rnd) => { const t = rnd() * Math.PI * 2; return [Math.cos(t) * r * 1.08, (rnd() - 0.5) * 0.04, Math.sin(t) * r * 1.08]; }, 260, TEAL, 0.026);
+      guard.material.opacity = 0.5; guard.position.set(cx, y, cz); droneSpin.add(guard);
+      const pg = new THREE.BufferGeometry(), pp = new Float32Array(160 * 3);
+      for (let i = 0; i < 160; i++) { const u = (Math.random() * 2 - 1) * r; pp.set([u, y + 0.04, (Math.random() - 0.5) * 0.06 * (1 - Math.abs(u) / r)], i * 3); }
+      pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+      const prop = new THREE.Points(pg, mat); prop.position.set(cx, 0, cz); droneSpin.add(prop); props.push(prop);
+    });
+  }
+
+  // Swap the rover sketch for a point cloud sampled from the real CAD model, and add the drone.
   if (THREE.GLTFLoader) {
     const gl = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) gl.setMeshoptDecoder(window.MeshoptDecoder);
     const modelSrc = (document.getElementById("explore") || {}).dataset?.model || asset("assets/model/aanya.glb");
     loadModel(gl, modelSrc, (gltf) => {
-      const m = gltf.scene; m.updateMatrixWorld(true);
-      // Sample points evenly over the surface area, so flat panels show up as well as detailed parts.
-      const tris = [], area = [];
-      let total = 0;
-      const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3();
-      m.traverse((o) => {
-        if (!o.isMesh) return;
-        const pos = o.geometry.attributes.position, idx = o.geometry.index;
-        const count = idx ? idx.count : pos.count;
-        for (let i = 0; i < count; i += 3) {
-          const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
-          A.fromBufferAttribute(pos, ia).applyMatrix4(o.matrixWorld);
-          B.fromBufferAttribute(pos, ib).applyMatrix4(o.matrixWorld);
-          C.fromBufferAttribute(pos, ic).applyMatrix4(o.matrixWorld);
-          const ar = t1.subVectors(B, A).cross(t2.subVectors(C, A)).length() / 2;
-          if (ar <= 0) continue;
-          tris.push(A.x, A.y, A.z, B.x, B.y, B.z, C.x, C.y, C.z);
-          total += ar; area.push(total);
-        }
-      });
-      const keep = 18000, out = new Float32Array(keep * 3), box = new THREE.Box3();
-      for (let i = 0; i < keep; i++) {
-        const r = Math.random() * total;
-        let lo = 0, hi = area.length - 1;
-        while (lo < hi) { const mid = (lo + hi) >> 1; if (area[mid] < r) lo = mid + 1; else hi = mid; }
-        let u = Math.random(), w = Math.random();
-        if (u + w > 1) { u = 1 - u; w = 1 - w; }
-        const k = lo * 9;
-        for (let d = 0; d < 3; d++) out[i * 3 + d] = tris[k + d] + u * (tris[k + 3 + d] - tris[k + d]) + w * (tris[k + 6 + d] - tris[k + d]);
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(out, 3));
-      box.setFromBufferAttribute(g.attributes.position);
-      const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-      const s = 5.4 / Math.max(size.x, size.z);
-      g.translate(-c.x, -box.min.y, -c.z); g.scale(s, s, s);
-      rover.geometry.dispose(); rover.geometry = g; rover.material.size = 0.035;
+      rover.geometry.dispose(); rover.geometry = sampleSurface(gltf.scene, 18000, 5.4); rover.material.size = 0.035;
     });
+    loadModel(gl, asset("assets/model/aya-frame.glb"), (gltf) => buildDrone(sampleSurface(gltf.scene, 7000, 2.8)));
   }
 
   // floor ring under the rover
@@ -308,6 +342,8 @@
     // Desktop: rover stands to the right of the intro title; phones: centred, further back.
     const narrow = camera.aspect < 1;
     roverGroup.position.set(narrow ? 0 : 3.2, 0, narrow ? -1 : 2);
+    droneBase.set(narrow ? 1.4 : 6.3, narrow ? 6.6 : 4.6, narrow ? -2.6 : 0.4);
+    droneGroup.position.copy(droneBase);
     ring.position.set(roverGroup.position.x, 0.02, roverGroup.position.z);
     pulse.position.copy(ring.position);
     readScroll();
@@ -332,6 +368,12 @@
     camera.rotation.set(look.y * 0.12, -look.x * 0.32 + Math.sin(prog * 9) * 0.04, 0, "YXZ");
 
     roverGroup.rotation.y = reduced ? 0.6 : t / 6000;
+    if (!reduced) {
+      droneGroup.position.y = droneBase.y + Math.sin(t / 700) * 0.14;
+      droneGroup.rotation.set(0.6 + Math.sin(t / 1300) * 0.06, 0, Math.sin(t / 1100) * 0.06);
+      droneSpin.rotation.y = -t / 9000;
+      props.forEach((p, i) => (p.rotation.y += dt * (i % 2 ? -38 : 38)));
+    } else { droneGroup.rotation.set(0.6, 0, 0); droneSpin.rotation.y = -0.5; }
     const pp = ((t / 2600) % 1);
     pulse.scale.setScalar(1 + pp * 5); pulse.material.opacity = 0.6 * (1 - pp);
     people.forEach((p, i) => (p.material.opacity = 0.45 + 0.2 * Math.sin(t / 700 + i)));
